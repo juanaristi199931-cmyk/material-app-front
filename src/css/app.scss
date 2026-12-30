@@ -1,0 +1,16 @@
+// app global css in SCSS form
+.no-shadow > .q-btn__wrapper:before {
+    box-shadow: none;
+    border: none;
+}
+
+.q-select-ellipsis .q-field__native {
+  flex-wrap: nowrap;
+}
+
+.q-select-ellipsis .q-field__native > span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
