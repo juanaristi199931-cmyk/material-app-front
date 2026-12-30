@@ -1,0 +1,43 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production
+    strategy:
+      matrix:
+        node-version: [16.16.0]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Create NPMRC
+        run: cat npmrc.txt >> .npmrc
+
+      - name: Install and Build
+        env:
+          URL_API_PROD: ${{ secrets.URL_API }}
+          APP_ENV: production
+        run: |
+          npm install
+          npm run build:pwa
+
+      - name: Sync files to FTP
+        uses: SamKirkland/FTP-Deploy-Action@4.3.0
+        with:
+          server: ${{ secrets.FTP_SERVER_NAME }}
+          username: ${{ secrets.FTP_USER_NAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          dangerous-clean-slate: true
+          log-level: verbose
+          protocol: ftps
+          timeout: 120000
+          local-dir: ./dist/pwa/
