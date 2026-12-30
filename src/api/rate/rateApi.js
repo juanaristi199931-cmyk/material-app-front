@@ -24,4 +24,18 @@ export default {
     url: `${process.env.URL_API}/rate/delete/${id}`,
     method: 'DELETE',
   }),
+  approve: (data) => http({
+    url: `${process.env.URL_API}/rate/approve`,
+    method: 'POST',
+    data,
+  }),
+  removeApproval: (id, reason) => http({
+    url: `${process.env.URL_API}/rate/removeApproval/${id}`,
+    method: 'PUT',
+    data: { reason },
+  }),
+  history: (id) => http({
+    url: `${process.env.URL_API}/rate/history/${id}`,
+    method: 'GET',
+  }),
 };

@@ -131,6 +131,7 @@
               <q-separator class="q-mt-sm" />
             </div>
           </q-slide-transition>
+          <trips-without-rate v-if="actionType === 'S'" :trips="tripsWithoutRate" />
           <q-table :grid="$q.screen.lt.md" :data="data" :columns="columns" class="q-mt-md" wrap-cells
             :rows-per-page-options="[0]" :hide-pagination="true">
             <template v-slot:body="props">
@@ -209,11 +210,8 @@
                   :props="props"
                   class="lateral-paddings"
                 >
-                  <q-input v-model.trim="props.row.materialPrice" outlined dense
-                    @input="formatMaterialPrice(props.pageIndex, false, 2), recalculateValues(props.pageIndex)"
-                    @blur="formatMaterialPrice(props.pageIndex, true, 2)"
-                    @focus="formatMaterialPrice(props.pageIndex, false, 2)"
-                  />
+                  {{ props.row.materialPrice }}
+                  <div class="text-caption text-grey-8">{{ props.row.rateId ? `Tarifa ${props.row.rateId}` : 'Anterior al control' }}</div>
                 </q-td>
                 <q-td
                   key="netPrice"
@@ -502,8 +500,10 @@ import { showLoading } from '../../helpers/showLoading';
 import { removeAccents } from '../../helpers/removeAccents';
 import { formatDateToSave } from '../../helpers/formatDateToSave';
 import { formatDecimal } from '../../helpers/formatDecimal';
+import TripsWithoutRate from '../common/TripsWithoutRate.vue';
 
 export default {
+  components: { TripsWithoutRate },
   data() {
     return {
       modal: {
@@ -649,6 +649,7 @@ export default {
         materialType: null,
       },
       data: [],
+      tripsWithoutRate: [],
       iva: '0',
       retention: '0',
       ICARetentions: '0',
@@ -803,6 +804,7 @@ export default {
     }),
     async onFilterSubmit() {
       this.data = [];
+      this.tripsWithoutRate = [];
       showLoading('Consultando tiquetes ...', 'Por favor, espere', true);
       const data = {
         type: this.filter.type,
@@ -820,7 +822,8 @@ export default {
         this.thirdSettled = this.filter.type === 'C' ? this.filter.supplier : this.filter.customer;
         this.startDateSettled = formatDateToSave(this.filter.startDate);
         this.finalDateSettled = formatDateToSave(this.filter.finalDate);
-        this.data = this.ticketsToSettle.map((item) => ({
+        this.tripsWithoutRate = this.ticketsToSettle.filter((item) => item.rateError);
+        this.data = this.ticketsToSettle.filter((item) => !item.rateError).map((item) => ({
           ...item,
           royaltiesWeight: item.netWeight,
           settleReceiptWeight: false,
@@ -863,6 +866,7 @@ export default {
           this.filter.materialType = null;
           this.showFilter = true;
           this.data = [];
+          this.tripsWithoutRate = [];
           this.arrayTickets = [];
           this.modal.show = true;
         } else {
@@ -907,7 +911,7 @@ export default {
           id: element.id,
           netValue: element.netPrice.toString().replaceAll(',', ''),
           settleReceiptWeight: element.settleReceiptWeight === true ? 1 : 0,
-          weightSettled: (element.settleReceiptWeight ? element.auxNetWeight : element.netWeight).replaceAll(',', ''),
+          weightSettled: (element.settleReceiptWeight ? element.auxNetWeight : element.netWeight).toString().replaceAll(',', ''),
           royaltiesWeight: element.royaltiesWeight.replaceAll(',', ''),
           unitValue: element.materialPrice.toString().replaceAll(',', ''),
           applyConversionFactor: element.applyConversionFactor ? 1 : 0,
@@ -989,9 +993,6 @@ export default {
     formatAuxNetWeight(index, blur, decimalLenght) {
       this.data[index].auxNetWeight = formatDecimal(this.data[index].auxNetWeight, blur, decimalLenght, '0.00');
     },
-    formatMaterialPrice(index, blur, decimalLenght) {
-      this.data[index].materialPrice = formatDecimal(this.data[index].materialPrice, blur, decimalLenght, '0.00');
-    },
     formatIVA(blur, decimalLenght) {
       this.iva = formatDecimal(this.iva, blur, decimalLenght, '0.00');
     },
@@ -1020,7 +1021,7 @@ export default {
       let materialPrice = this.data[index].materialPrice.toString().replaceAll(',', '');
       valueToCalculate = new Big(valueToCalculate || '0');
       materialPrice = new Big(materialPrice || '0');
-      const newValue = valueToCalculate.times(materialPrice);
+      const newValue = valueToCalculate.times(materialPrice).round(2);
       this.data[index].netPrice = formatDecimal(newValue, true, 2, '0.00');
     },
     addIVAPercentageToOptions(value) {

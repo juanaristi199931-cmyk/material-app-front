@@ -12,6 +12,12 @@ const getStandardTest = (number) => {
   xml de validación de la factura electrónica.${'\n'}`;
 };
 
+/** Números de las tarifas aplicadas. Sin número: se liquidó antes de exigir tarifa aprobada. */
+const appliedRates = (tickets) => {
+  const rates = [...new Set(tickets.map((ticket) => ticket.rateId).filter(Boolean))].sort((a, b) => a - b);
+  return rates.length ? `Tarifas aplicadas: ${rates.join(', ')}` : '';
+};
+
 const addPrintHeader = (doc, currentDate, title) => {
   if (branding.isTestEnv) {
     doc.setDrawColor(46, 125, 50);
@@ -388,7 +394,7 @@ const printMaterialSettlement = (data) => {
         cellWidth: 'wrap',
       },
     }, {
-      content: `${getStandardTest(data.consecutive)}\n${data.observation || ''}`,
+      content: [`${getStandardTest(data.consecutive)}\n${data.observation || ''}`, appliedRates(data.tickets)].filter(Boolean).join('\n'),
       styles: {
         cellPadding: 0.02,
         overflow: 'linebreak',
@@ -715,7 +721,7 @@ const printFreightSettlement = (data) => {
         cellWidth: 'wrap',
       },
     }, {
-      content: `${getStandardTest(data.consecutive)}\n${data.observation || ''}`,
+      content: [`${getStandardTest(data.consecutive)}\n${data.observation || ''}`, appliedRates(data.tickets)].filter(Boolean).join('\n'),
       styles: {
         cellPadding: 0.02,
         overflow: 'linebreak',

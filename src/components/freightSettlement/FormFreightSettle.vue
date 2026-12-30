@@ -173,6 +173,7 @@
               <q-separator class = "q-mt-sm"/>
             </div>
           </q-slide-transition>
+          <trips-without-rate v-if="actionType === 'S'" :trips="tripsWithoutRate" />
           <q-table
             :grid="$q.screen.lt.md"
             :data="data"
@@ -267,11 +268,11 @@
                 >
                   <template v-if="props.row.type !== 'C'">
                     <template
-                      v-if="props.row.settleReceiptWeight === false && props.row.type === 'T'"
+                      v-if="props.row.type === 'T'"
                     >
                       {{props.row.auxNetWeight}}
                     </template>
-                    <template v-else-if="props.row.settleReceiptWeight === true && (props.row.type === 'T' || props.row.type === 'V')">
+                    <template v-else-if="props.row.settleReceiptWeight === true">
                       <q-input
                         v-model.trim="props.row.auxNetWeight"
                         :disable="!props.row.settleReceiptWeight"
@@ -289,14 +290,8 @@
                   :props="props"
                   class="lateral-paddings"
                 >
-                  <q-input
-                    v-model.trim="props.row.freightPrice"
-                    outlined
-                    dense
-                    @input="formatFreightPrice(props.pageIndex, false, 2), recalculateValues(props.pageIndex)"
-                    @blur="formatFreightPrice(props.pageIndex, true, 2)"
-                    @focus="formatFreightPrice(props.pageIndex, false, 2)"
-                  />
+                  {{ props.row.freightPrice }}
+                  <div class="text-caption text-grey-8">{{ props.row.rateId ? `Tarifa ${props.row.rateId}` : 'Anterior al control' }}</div>
                 </q-td>
                 <q-td
                   key="netPrice"
@@ -526,8 +521,10 @@ import { showLoading } from '../../helpers/showLoading';
 import { removeAccents } from '../../helpers/removeAccents';
 import { formatDateToSave } from '../../helpers/formatDateToSave';
 import { formatDecimal } from '../../helpers/formatDecimal';
+import TripsWithoutRate from '../common/TripsWithoutRate.vue';
 
 export default {
+  components: { TripsWithoutRate },
   data() {
     return {
       modal: {
@@ -675,6 +672,7 @@ export default {
         conveyorCompany: null,
       },
       data: [],
+      tripsWithoutRate: [],
       iva: '0',
       retention: '0',
       ICARetentions: '0',
@@ -780,6 +778,7 @@ export default {
     }),
     async onFilterSubmit() {
       this.data = [];
+      this.tripsWithoutRate = [];
       showLoading('Consultando tiquetes ...', 'Por favor, espere', true);
       const data = {
         startDate: formatDateToSave(this.filter.startDate),
@@ -794,7 +793,8 @@ export default {
         this.thirdSettled = this.filter.conveyorCompany;
         this.startDateSettled = formatDateToSave(this.filter.startDate);
         this.finalDateSettled = formatDateToSave(this.filter.finalDate);
-        this.data = this.ticketsToSettle.map((item) => ({
+        this.tripsWithoutRate = this.ticketsToSettle.filter((item) => item.rateError);
+        this.data = this.ticketsToSettle.filter((item) => !item.rateError).map((item) => ({
           ...item,
           roundTrip: item.roundTrip === 1,
           originalAuxNetWeight: item.auxNetWeight,
@@ -823,6 +823,7 @@ export default {
         this.filter.materialType = null;
         this.showFilter = true;
         this.data = [];
+        this.tripsWithoutRate = [];
         this.arrayTickets = [];
         this.modal.show = true;
         this.$q.loading.hide();
@@ -920,9 +921,6 @@ export default {
     formatAuxNetWeight(index, blur, decimalLenght) {
       this.data[index].auxNetWeight = formatDecimal(this.data[index].auxNetWeight, blur, decimalLenght, '0.00');
     },
-    formatFreightPrice(index, blur, decimalLenght) {
-      this.data[index].freightPrice = formatDecimal(this.data[index].freightPrice, blur, decimalLenght, '0.00');
-    },
     formatIVA(blur, decimalLenght) {
       this.iva = formatDecimal(this.iva, blur, decimalLenght, '0.00');
     },
@@ -941,7 +939,7 @@ export default {
       let freightPrice = this.data[index].freightPrice.toString().replaceAll(',', '');
       valueToCalculate = new Big(valueToCalculate || '0');
       freightPrice = new Big(freightPrice || '0');
-      const newValue = valueToCalculate.times(freightPrice);
+      const newValue = valueToCalculate.times(freightPrice).round(2);
       this.data[index].netPrice = formatDecimal(newValue, true, 2, '0.00');
     },
     addIVAPercentageToOptions(value) {
