@@ -728,9 +728,6 @@ export default {
         if (['R', 'C'].includes(this.localTicket.type)) {
           return true;
         }
-        if (this.changeYard === 1) {
-          return true;
-        }
         return this.userYards.includes(yard.id);
       });
       // this.optionDestinyYards = this.yards.filter((yard) => ((yard.active === 1 || yard.id === this.localTicket.destinyYard) && yard.id !== this.localTicket.originYard));
@@ -745,9 +742,6 @@ export default {
           return false;
         }
         if (['D', 'V'].includes(this.localTicket.type)) {
-          return true;
-        }
-        if (this.changeYard === 1) {
           return true;
         }
         return this.userYards.includes(yard.id);
@@ -793,7 +787,6 @@ export default {
     }),
     ...mapState(commonTypes.PATH, {
       userYards: 'yards',
-      changeYard: 'changeYard',
     }),
     watchYards() {
       return [
@@ -993,7 +986,7 @@ export default {
             (
               yard.active === 1
               && (
-                this.changeYard === 1 || enabledSet.has(yard.id) || this.localTicket.type === 'R' || this.localTicket.type === 'C'
+                enabledSet.has(yard.id) || this.localTicket.type === 'R' || this.localTicket.type === 'C'
               )
             )
             && yard.id !== this.localTicket.destinyYard
@@ -1015,7 +1008,7 @@ export default {
           || (
             (
               yard.active === 1 && (
-                this.changeYard === 1 || enabledSet.has(yard.id) || this.localTicket.type === 'D' || this.localTicket.type === 'V'
+                enabledSet.has(yard.id) || this.localTicket.type === 'D' || this.localTicket.type === 'V'
               )
             )
             && yard.id !== this.localTicket.originYard

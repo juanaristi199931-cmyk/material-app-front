@@ -316,16 +316,22 @@ export default {
       leftDrawerOpen: false,
       title: 'Inicio',
       showModalChangePassword: false,
-      linksData: [],
       showSynchronizeConfirm: false,
       statusSendingData: false,
       showModalWarnigs: false,
     };
   },
   async mounted() {
-    await this.fillLinkData();
+    if (localStorage.getItem('tokenMC') && !(await this.refreshSession())) await this.logout();
   },
   computed: {
+    linksData() {
+      return (this.menu || []).map(({
+        name, label, icon, options,
+      }) => ({
+        name, label, icon, options: options.filter((option) => option.menu === 1),
+      })).filter(({ options }) => options.length);
+    },
     ...mapState(commonTypes.PATH, [
       'statusSign',
       'responseMessages',
@@ -401,6 +407,7 @@ export default {
   methods: {
     ...mapActions(commonTypes.PATH, {
       signout: commonTypes.actions.SIGN_OUT,
+      refreshSession: commonTypes.actions.REFRESH_SESSION,
     }),
     clickChangePassword() {
       this.showModalChangePassword = true;
@@ -429,21 +436,6 @@ export default {
       } else {
         this.$q.loading.hide();
         this.showNotification(this.responseMessages, this.statusSign, 'top-right', 5000);
-      }
-    },
-    async fillLinkData() {
-      if (this.menu) {
-        this.menu.forEach((item) => {
-          this.linksData.push(
-            {
-              label: item.label,
-              options: item.options.filter((i) => i.menu === 1),
-              icon: item.icon,
-              link: item.route,
-              open: true,
-            },
-          );
-        });
       }
     },
     async synchronization() {

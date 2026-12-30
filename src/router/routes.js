@@ -70,10 +70,17 @@ const routes = [
     ],
   },
   {
+    path: '/rateBulk',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      { path: '', name: 'Carga masiva de tarifas', component: () => import('src/pages/RateBulk.vue') },
+    ],
+  },
+  {
     path: '/localTicket',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'Tiquetes (Offline)', component: () => import('src/pages/LocalTicket.vue') },
+      { path: '', name: 'Tiquetes', component: () => import('src/pages/LocalTicket.vue') },
     ],
   },
   {
@@ -101,7 +108,7 @@ const routes = [
     path: '/ticket',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'Administración de Tiquetes (Solo Administradores)', component: () => import('src/pages/Ticket.vue') },
+      { path: '', name: 'Administración de Tiquetes', component: () => import('src/pages/Ticket.vue') },
     ],
   },
   {
@@ -122,7 +129,7 @@ const routes = [
     path: '/movement',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'Movimiento', component: () => import('src/pages/Movement.vue') },
+      { path: '', name: 'Exportar a TNS', component: () => import('src/pages/Movement.vue') },
     ],
   },
   {
@@ -133,10 +140,10 @@ const routes = [
     ],
   },
   {
-    path: '/batterie',
+    path: '/plant',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'Baterias', component: () => import('src/pages/Batterie.vue') },
+      { path: '', name: 'Plantas y Hornos', component: () => import('src/pages/Plant.vue') },
     ],
   },
   {
@@ -154,10 +161,17 @@ const routes = [
     ],
   },
   {
-    path: '/production',
+    path: '/ovenMap',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'Produccion', component: () => import('src/pages/Production.vue') },
+      { path: '', name: 'Mapa de Hornos', component: () => import('src/pages/OvenMap.vue') },
+    ],
+  },
+  {
+    path: '/ovenTemperature',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      { path: '', name: 'Temperaturas', component: () => import('src/pages/OvenTemperature.vue') },
     ],
   },
   {

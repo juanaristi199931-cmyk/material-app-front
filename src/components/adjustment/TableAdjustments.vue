@@ -1,7 +1,7 @@
 <template>
   <div class="q-pa-md">
     <div class="row q-mt-md">
-      <div class="col-9 text-center">
+      <div class="col-xs-12 col-sm-6 text-center">
         <q-input
           dense
           debounce="400"
@@ -16,10 +16,28 @@
           </template>
         </q-input>
       </div>
-      <div
-        class="col-3
-        text-center"
-      >
+      <div class="col-xs-8 col-sm-3 q-pl-sm-md">
+        <q-select
+          dense
+          multiple
+          clearable
+          emit-value
+          v-model="origins"
+          :options="originOptions"
+          label="Origen"
+          :display-value="origins && origins.length ? origins.join(', ') : 'Todos'"
+        >
+          <template v-slot:option="{ itemProps, itemEvents, opt, selected, toggleOption }">
+            <q-item v-bind="itemProps" v-on="itemEvents">
+              <q-item-section side>
+                <q-checkbox :value="selected" @input="toggleOption(opt)" />
+              </q-item-section>
+              <q-item-section>{{ opt }}</q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+      </div>
+      <div class="col-xs-4 col-sm-3 text-center">
         <q-btn
           color="primary"
           label="Agregar"
@@ -31,7 +49,7 @@
     </div>
     <q-table
       :grid="$q.screen.xs"
-      :data="data"
+      :data="filteredData"
       :columns="columns"
       :filter="filter"
       :pagination="pagination"
@@ -137,7 +155,17 @@ export default {
     return {
       route: '/adjustment',
       name: 'Ajustes',
+      originOptions: ['Ajuste', 'Producción', 'Criba', 'Mezcla'],
+      origins: [],
       columns: [
+        {
+          name: 'origin',
+          label: 'Origen',
+          align: 'left',
+          field: 'origin',
+          sortable: true,
+          visible: true,
+        },
         {
           name: 'type',
           label: 'Tipo',
@@ -202,6 +230,10 @@ export default {
       'status',
       'adjustment',
     ]),
+    filteredData() {
+      const { origins } = this;
+      return origins && origins.length ? this.data.filter(({ origin }) => origins.includes(origin)) : this.data;
+    },
     validatedPermissions() {
       const statusCreate = havePermission('adjustment.create');
       const statusEdit = havePermission('adjustment.update');

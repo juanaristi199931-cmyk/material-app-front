@@ -14,7 +14,7 @@ const ESLintPlugin = require('eslint-webpack-plugin');
 const { version: appVersion } = require('./package.json');
 
 const getAppEnv = (ctx) => process.env.APP_ENV || (ctx.dev ? 'development' : 'production');
-const getPrimaryColor = (appEnv) => (appEnv === 'test' ? '#E65100' : '#183859');
+const getPrimaryColor = (appEnv) => (appEnv === 'test' ? '#2E7D32' : '#183859');
 const getPwaIcons = (isTestEnv) => {
   const iconDir = isTestEnv ? 'icons-test' : 'icons';
   const iconType = isTestEnv ? 'image/svg+xml' : 'image/png';
@@ -69,6 +69,8 @@ module.exports = function (ctx) {
 
     // Full list of options: https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-build
     build: {
+      // DIST_DIR permite compilar aparte, sin tumbar la app mientras tanto.
+      distDir: process.env.DIST_DIR || 'dist/spa',
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       env: {
         URL_API: ctx.dev ? process.env.URL_API : process.env.URL_API_PROD,

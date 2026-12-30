@@ -14,13 +14,13 @@ const getStandardTest = (number) => {
 
 const addPrintHeader = (doc, currentDate, title) => {
   if (branding.isTestEnv) {
-    doc.setDrawColor(230, 81, 0);
+    doc.setDrawColor(46, 125, 50);
     doc.setLineWidth(0.02);
     doc.rect(0.72, 0.60, 1.88976, 0.629921);
     doc.setFontSize(12);
     doc.setFont('Helvetica', 'bold');
-    doc.setTextColor(230, 81, 0);
-    doc.text('LOGO', 1.2, 0.95);
+    doc.setTextColor(46, 125, 50);
+    doc.text('PRUEBAS YPS', 1.665, 0.96, { align: 'center' });
     doc.setTextColor(0, 0, 0);
   } else if (branding.printLogo) {
     const img = new Image();

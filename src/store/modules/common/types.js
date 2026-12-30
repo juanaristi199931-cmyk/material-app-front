@@ -2,6 +2,7 @@ export default {
   PATH: '@module/common',
   actions: {
     SIGN_IN: '@actions/signin',
+    REFRESH_SESSION: '@actions/refreshSession',
     SIGN_OUT: '@actions/signout',
   },
   getters: {

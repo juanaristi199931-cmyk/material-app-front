@@ -561,6 +561,7 @@
 import { mapState, mapActions } from 'vuex';
 import Big from 'big.js';
 import ticketTypes from '../../store/modules/ticket/types';
+import commonTypes from '../../store/modules/common/types';
 import yardTypes from '../../store/modules/yard/types';
 import thirdTypes from '../../store/modules/third/types';
 import materialTypes from '../../store/modules/material/types';
@@ -570,6 +571,7 @@ import { showLoading } from '../../helpers/showLoading';
 import { validateDate } from '../../helpers/validateDate';
 import { validateTime } from '../../helpers/validateTime';
 import { removeAccents } from '../../helpers/removeAccents';
+import { mustBeOwn } from '../../helpers/ownYards';
 import { formatDecimal } from '../../helpers/formatDecimal';
 import { getDateTime } from '../../helpers/getDateTime';
 import { formatDateToSave } from '../../helpers/formatDateToSave';
@@ -715,8 +717,8 @@ export default {
   ],
   watch: {
     watchYards() {
-      this.optionOriginYards = this.yards.filter((yard) => ((yard.active === 1 || yard.id === this.ticket.originYard) && yard.id !== this.ticket.destinyYard));
-      this.optionDestinyYards = this.yards.filter((yard) => ((yard.active === 1 || yard.id === this.ticket.destinyYard) && yard.id !== this.ticket.originYard));
+      this.optionOriginYards = this.yards.filter((yard) => ((this.canUse(yard, 'origin') || yard.id === this.ticket.originYard) && yard.id !== this.ticket.destinyYard));
+      this.optionDestinyYards = this.yards.filter((yard) => ((this.canUse(yard, 'destiny') || yard.id === this.ticket.destinyYard) && yard.id !== this.ticket.originYard));
     },
     watchThirds() {
       this.optionCustomer = this.thirds.filter((third) => ((third.active === 1 && third.customer === 1) || third.id === this.ticket.customer));
@@ -736,6 +738,9 @@ export default {
       'status',
       'responseMessages',
     ]),
+    ...mapState(commonTypes.PATH, {
+      userYards: 'yards',
+    }),
     ...mapState(yardTypes.PATH, {
       yards: 'yards',
       yardStatus: 'status',
@@ -760,6 +765,8 @@ export default {
       return [
         this.ticket.originYard,
         this.ticket.destinyYard,
+        this.ticket.type,
+        this.userYards,
         this.yards,
       ];
     },
@@ -941,16 +948,19 @@ export default {
         }
       }
     },
+    canUse(yard, side) {
+      return yard.active === 1 && (!mustBeOwn('ticket', side, this.ticket.type) || this.userYards.includes(yard.id));
+    },
     filterOriginYard(val, update) {
       update(() => {
         const needle = val ? removeAccents(val.trim().toLowerCase()) : '';
-        this.optionOriginYards = this.yards.filter((yard) => (((yard.active === 1 || yard.id === this.ticket.originYard) && yard.id !== this.ticket.destinyYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
+        this.optionOriginYards = this.yards.filter((yard) => (((this.canUse(yard, 'origin') || yard.id === this.ticket.originYard) && yard.id !== this.ticket.destinyYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
       });
     },
     filterDestinyYard(val, update) {
       update(() => {
         const needle = val ? removeAccents(val.trim().toLowerCase()) : '';
-        this.optionDestinyYards = this.yards.filter((yard) => (((yard.active === 1 || yard.id === this.ticket.destinyYard) && yard.id !== this.ticket.originYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
+        this.optionDestinyYards = this.yards.filter((yard) => (((this.canUse(yard, 'destiny') || yard.id === this.ticket.destinyYard) && yard.id !== this.ticket.originYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
       });
     },
     filterSupplier(val, update) {

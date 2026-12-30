@@ -26,5 +26,8 @@ export default (/* { store, ssrContext } */) => {
     base: process.env.VUE_ROUTER_BASE,
   });
 
+  // Una ruta que no coincide con nada (por ejemplo, con un salto de línea) dejaría la página en blanco.
+  Router.beforeEach((to, from, next) => next(to.matched.length ? undefined : to.path.trim()));
+
   return Router;
 };

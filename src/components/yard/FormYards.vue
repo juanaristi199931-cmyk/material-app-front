@@ -106,6 +106,13 @@
               color="green"
               label="El patio se encuentra activo"
             />
+            <q-checkbox
+              :disable="disableInputs"
+              left-label
+              v-model="yard.isPlant"
+              color="green"
+              label="Es planta (tiene baterías, hornos, ductos o chimeneas)"
+            />
             <q-separator />
             <div class="row text-center">
               <q-btn label="cancelar"
@@ -153,6 +160,7 @@ export default {
         longitude: '',
         latitude: '',
         active: true,
+        isPlant: false,
       },
       optionZones: [],
       rules: {
@@ -244,6 +252,7 @@ export default {
         this.yard.longitude = id !== null ? yard.longitude : '';
         this.yard.latitude = id !== null ? yard.latitude : '';
         this.yard.active = id !== null ? yard.active === 1 : true;
+        this.yard.isPlant = id !== null && yard.isPlant === 1;
         this.modal.title = type === 'C' ? 'Agregar Patio' : (type === 'E' ? 'Editar Patio' : 'Eliminar Patio');
         this.modal.type = type;
         this.$q.loading.hide();

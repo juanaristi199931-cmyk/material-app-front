@@ -36,7 +36,7 @@
 }
 
 .container--test {
-  background-color: #BF360C;
+  background-color: #1B5E20;
 }
 
 .image-wrapper {

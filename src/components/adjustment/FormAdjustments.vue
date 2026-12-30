@@ -182,6 +182,7 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import adjustmentTypes from '../../store/modules/adjustment/types';
+import commonTypes from '../../store/modules/common/types';
 import yardTypes from '../../store/modules/yard/types';
 import materialTypes from '../../store/modules/material/types';
 import { showNotifications } from '../../helpers/showNotifications';
@@ -250,7 +251,7 @@ export default {
   ],
   watch: {
     yards(val) {
-      this.optionYards = [...val];
+      this.optionYards = val.filter(this.canUse);
     },
     materials(val) {
       this.optionMaterials = [...val];
@@ -261,6 +262,9 @@ export default {
       'status',
       'responseMessages',
     ]),
+    ...mapState(commonTypes.PATH, {
+      userYards: 'yards',
+    }),
     ...mapState(yardTypes.PATH, {
       yards: 'yards',
       yardStatus: 'status',
@@ -337,10 +341,13 @@ export default {
         }
       }
     },
+    canUse(yard) {
+      return this.userYards.includes(yard.id) || yard.id === this.adjustment.yard;
+    },
     filterYard(val, update) {
       update(() => {
         const needle = val ? removeAccents(val.trim().toLowerCase()) : '';
-        this.optionYards = this.yards.filter((option) => removeAccents(option.name).toLowerCase().indexOf(needle) > -1);
+        this.optionYards = this.yards.filter((option) => this.canUse(option) && removeAccents(option.name).toLowerCase().indexOf(needle) > -1);
       });
     },
     filterMaterial(val, update) {

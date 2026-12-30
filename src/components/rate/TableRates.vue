@@ -179,6 +179,14 @@ export default {
           visible: true,
         },
         {
+          name: 'material',
+          align: 'left',
+          label: 'Material',
+          field: 'material',
+          sortable: true,
+          visible: true,
+        },
+        {
           name: 'creationDate',
           align: 'left',
           label: 'Fecha Creación',

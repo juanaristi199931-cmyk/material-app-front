@@ -113,7 +113,7 @@
               </div>
             </div>
             <q-select outlined v-model="rate.material" class="q-mt-none q-pt-xs" use-input clearable input-debounce="0"
-              label="Material *" :disable="disableInputs" :options="optionMaterial" option-label="name"
+              :label="rate.movement === 'T' ? 'Material (vacío = todos)' : 'Material *'" :disable="disableInputs" :options="optionMaterial" option-label="name"
               option-value="id" lazy-rules :rules="rules.material" @filter="filterMaterial" hide-bottom-space
               map-options emit-value>
               <template v-slot:no-option>
@@ -222,12 +222,14 @@
 import { mapState, mapActions } from 'vuex';
 import Big from 'big.js';
 import rateTypes from '../../store/modules/rate/types';
+import commonTypes from '../../store/modules/common/types';
 import yardTypes from '../../store/modules/yard/types';
 import thirdTypes from '../../store/modules/third/types';
 import materialTypes from '../../store/modules/material/types';
 import { showNotifications } from '../../helpers/showNotifications';
 import { showLoading } from '../../helpers/showLoading';
 import { removeAccents } from '../../helpers/removeAccents';
+import { mustBeOwn } from '../../helpers/ownYards';
 import { formatDecimal } from '../../helpers/formatDecimal';
 import { formatDateToSave } from '../../helpers/formatDateToSave';
 import { validateDate } from '../../helpers/validateDate';
@@ -296,7 +298,7 @@ export default {
           (val) => !val || !this.rate.startDate || (val.split('/').reverse().join('/') >= this.rate.startDate.split('/').reverse().join('/')) || 'La fecha final no puede ser menor a la fecha inicial',
         ],
         material: [
-          (val) => (!!val) || 'El material es requerido',
+          (val) => this.rate.movement === 'T' || !!val || 'El material es requerido',
         ],
         materialPrice: [
           (val) => (val && parseFloat(val.replaceAll(',', '')) >= 0) || 'El valor de material es requerido y no debe ser negativo',
@@ -316,8 +318,8 @@ export default {
   ],
   watch: {
     watchYards() {
-      this.optionOriginYards = this.yards.filter((yard) => ((yard.active === 1 || yard.id === this.rate.originYard) && yard.id !== this.rate.destinyYard));
-      this.optionDestinyYards = this.yards.filter((yard) => ((yard.active === 1 || yard.id === this.rate.destinyYard) && yard.id !== this.rate.originYard));
+      this.optionOriginYards = this.yards.filter((yard) => ((this.canUse(yard, 'origin') || yard.id === this.rate.originYard) && yard.id !== this.rate.destinyYard));
+      this.optionDestinyYards = this.yards.filter((yard) => ((this.canUse(yard, 'destiny') || yard.id === this.rate.destinyYard) && yard.id !== this.rate.originYard));
     },
     watchThirds() {
       this.optionCustomer = this.thirds.filter((third) => ((third.active === 1 && third.customer === 1) || third.id === this.rate.customer));
@@ -333,6 +335,9 @@ export default {
       'status',
       'responseMessages',
     ]),
+    ...mapState(commonTypes.PATH, {
+      userYards: 'yards',
+    }),
     ...mapState(yardTypes.PATH, {
       yards: 'yards',
       yardStatus: 'status',
@@ -352,6 +357,8 @@ export default {
       return [
         this.rate.originYard,
         this.rate.destinyYard,
+        this.rate.movement,
+        this.userYards,
         this.yards,
       ];
     },
@@ -504,16 +511,19 @@ export default {
         }
       }
     },
+    canUse(yard, side) {
+      return yard.active === 1 && (!mustBeOwn('rate', side, this.rate.movement) || this.userYards.includes(yard.id));
+    },
     filterOriginYard(val, update) {
       update(() => {
         const needle = val ? removeAccents(val.trim().toLowerCase()) : '';
-        this.optionOriginYards = this.yards.filter((yard) => (((yard.active === 1 || yard.id === this.rate.originYard) && yard.id !== this.rate.destinyYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
+        this.optionOriginYards = this.yards.filter((yard) => (((this.canUse(yard, 'origin') || yard.id === this.rate.originYard) && yard.id !== this.rate.destinyYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
       });
     },
     filterDestinyYard(val, update) {
       update(() => {
         const needle = val ? removeAccents(val.trim().toLowerCase()) : '';
-        this.optionDestinyYards = this.yards.filter((yard) => (((yard.active === 1 || yard.id === this.rate.destinyYard) && yard.id !== this.rate.originYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
+        this.optionDestinyYards = this.yards.filter((yard) => (((this.canUse(yard, 'destiny') || yard.id === this.rate.destinyYard) && yard.id !== this.rate.originYard) && removeAccents(yard.name).toLowerCase().indexOf(needle) > -1));
       });
     },
     filterSupplier(val, update) {

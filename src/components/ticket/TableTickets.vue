@@ -653,7 +653,10 @@ export default {
         this.$refs.formTicketReference.showModal(id, null, type);
       } else {
         await this.getTicket(id);
-        if (this.status === true) {
+        if (this.status === true && this.ticket.settled) {
+          this.$q.loading.hide();
+          this.showNotification([{ text: `No se puede ${type === 'D' ? 'eliminar' : 'editar'} el tiquete`, detail: this.ticket.settled }], false, 'top-right', 8000);
+        } else if (this.status === true) {
           this.$refs.formTicketReference.showModal(id, { ...this.ticket }, type);
         } else {
           this.$q.loading.hide();

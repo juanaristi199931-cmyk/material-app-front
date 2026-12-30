@@ -166,6 +166,14 @@ export default {
           visible: true,
         },
         {
+          name: 'kind',
+          align: 'left',
+          label: 'Tipo',
+          field: 'kind',
+          sortable: true,
+          visible: true,
+        },
+        {
           name: 'actions',
           label: 'Acciones',
           align: 'center',
@@ -220,6 +228,7 @@ export default {
       if (this.status === true) {
         this.data = this.yards.map((element) => ({
           ...element,
+          kind: element.isPlant === 1 ? 'Planta' : 'Patio',
           showEdit: true,
           showDelete: true,
         }));

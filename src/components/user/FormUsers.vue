@@ -87,13 +87,13 @@
               :disable="disableInputs || !user.editable"
               label="Desea modificar la contraseña?"
             />
-            <div class="row" v-if="modal.type==='E' && isEditablePassword">
+            <div class="row" v-if="modal.type === 'C' || (modal.type === 'E' && isEditablePassword)">
               <div class="col-12 col-md q-pr-md-xs">
                 <q-input
                   type="password"
                   outlined
                   v-model.trim="user.password"
-                  label="Contraseña"
+                  :label="`Contraseña${modal.type === 'C' ? ' *' : ''}`"
                   lazy-rules
                   hide-bottom-space
                   :disable="disableInputs || !user.editable"
@@ -106,7 +106,7 @@
                   type="password"
                   outlined
                   v-model.trim="user.confirmPassword"
-                  label="Confirmar contraseña"
+                  :label="`Confirmar contraseña${modal.type === 'C' ? ' *' : ''}`"
                   lazy-rules
                   hide-bottom-space
                   :disable="disableInputs || !user.editable"
@@ -129,16 +129,7 @@
               text-h6
               color="green"
               :disable="disableInputs || !user.editable"
-              label="Puede usar cualquier patio en tiquetes"
-            />
-            <q-checkbox
-              class="q-mt-none"
-              left-label
-              v-model="user.listYards"
-              text-h6
-              color="green"
-              :disable="disableInputs || !user.editable"
-              label="Puede listar todos los patios en Produccion"
+              label="Ve en Reportes los movimientos registrados por otros usuarios"
             />
             <q-separator />
             <div class="bg-gray-9 q-mt-xs">
@@ -236,6 +227,8 @@ export default {
           (val) => (val.length <= 15) || 'El número de telefono debe tener un máximo de 15 caracteres',
         ],
         password: [
+          (val) => (!!val || this.modal.type !== 'C') || 'La contraseña es requerida',
+          (val) => (!val || val !== this.user.documentNumber) || 'La contraseña no puede ser igual al número de documento',
           (val) => (!val || val.length >= 5) || 'La contraseña debe tener un mínimo de 5 caracteres',
           (val) => (!val || val.length <= 20) || 'La contraseña debe tener un máximo de 20 caracteres',
         ],

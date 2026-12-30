@@ -6,6 +6,10 @@ export default {
     method: 'POST',
     data,
   }),
+  session: () => http({
+    url: `${process.env.URL_API}/auth/session`,
+    method: 'GET',
+  }),
   signout: (data) => http({
     url: `${process.env.URL_API}/auth/logout`,
     method: 'POST',

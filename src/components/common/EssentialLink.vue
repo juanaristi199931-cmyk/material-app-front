@@ -58,7 +58,7 @@ export default {
   },
   methods: {
     clickOption(link) {
-      this.$router.push(link);
+      this.$router.push(link.trim());
       /* setTimeout(() => {
         window.location.reload();
         this.$emit('changeMenu', title);

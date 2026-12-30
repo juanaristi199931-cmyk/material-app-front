@@ -3,7 +3,6 @@ export default {
   actions: {
     LIST_PRODUCTIONS: '@actions/listProductions',
     GET_PRODUCTION: '@actions/getProduction',
-    SAVE_PRODUCTION: '@actions/saveProduction',
     UPDATE_PRODUCTION: '@actions/updateProduction',
     DELETE_PRODUCTION: '@actions/deleteProduction',
   },
