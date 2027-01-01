@@ -70,7 +70,8 @@ module.exports = function (ctx) {
     // Full list of options: https://v1.quasar.dev/quasar-cli/quasar-conf-js#Property%3A-build
     build: {
       // DIST_DIR permite compilar aparte, sin tumbar la app mientras tanto.
-      distDir: process.env.DIST_DIR || 'dist/spa',
+      // Sin DIST_DIR, Quasar usa dist/<modo> (spa, pwa, etc.).
+      ...(process.env.DIST_DIR ? { distDir: process.env.DIST_DIR } : {}),
       vueRouterMode: 'hash', // available values: 'hash', 'history'
       env: {
         URL_API: ctx.dev ? process.env.URL_API : process.env.URL_API_PROD,
