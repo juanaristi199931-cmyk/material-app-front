@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: #01355f;
+  background-color: #0d0d0d;
 }
 
 .container--test {

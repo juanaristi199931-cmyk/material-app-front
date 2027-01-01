@@ -12,6 +12,6 @@ export default {
   printLogo: isTestEnv
     ? null
     : require('../assets/logo-red-white16mmx18mm.png'),
-  companyName: isTestEnv ? 'ENTORNO DE PRUEBAS' : 'FLAME COLOMBIA S.A.S',
-  companyNit: isTestEnv ? '' : 'Nit: 901703487-9',
+  companyName: isTestEnv ? 'ENTORNO DE PRUEBAS' : 'F&V METCOKES S.A.S',
+  companyNit: isTestEnv ? '' : 'Nit: 901812869-7',
 };

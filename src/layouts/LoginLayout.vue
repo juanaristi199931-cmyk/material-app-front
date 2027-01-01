@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+    <q-header elevated class="bg-black text-white">
       <q-toolbar>
         <q-toolbar-title>
           Iniciar Sesión

@@ -1,6 +1,6 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+    <q-header elevated class="bg-black text-white">
       <q-toolbar>
         <q-btn
           flat
@@ -78,10 +78,10 @@
       v-model="leftDrawerOpen"
       show-if-above
       bordered
-      content-class="bg-grey-1"
+      content-class="bg-dark text-white"
     >
       <q-list>
-        <q-item-label header class="text-grey-8">
+        <q-item-label header class="text-grey-4">
           <img
             :src="$branding.logoRectangle"
             width="250"
@@ -94,7 +94,7 @@
             title="Inicio"
             link="/home"
             icon="home"
-            :class="'/home' === $router.currentRoute.name && 'bg-blue-grey-3'"
+            :class="'/home' === $router.currentRoute.name && 'bg-grey-9'"
             :clickable="'/home' !== $router.currentRoute.path"
             :active="'/home' === $router.currentRoute.path"
           />
@@ -111,14 +111,14 @@
             :key="name"
             :title="name"
             :link="route"
-            :class="route === $router.currentRoute.name && 'bg-blue-grey-3'"
+            :class="route === $router.currentRoute.name && 'bg-grey-9'"
             :classes="'q-ml-lg'"
             :clickable="route !== $router.currentRoute.path"
             :active="route === $router.currentRoute.path"
           />
         </q-expansion-item>
       </q-list>
-      <q-item-label header class="text-grey-8 text-center q-mt-md">
+      <q-item-label header class="text-grey-4 text-center q-mt-md">
         {{ versionApp }}
       </q-item-label>
     </q-drawer>

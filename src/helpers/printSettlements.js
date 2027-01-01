@@ -8,7 +8,7 @@ const getStandardTest = (number) => {
   }
   return `Al facturar, por favor citar la liquidación N° ${number}; \
   si tiene alguna duda u objeción, por favor comunicarla antes de emitir la factura. \
-  La factura debe ser enviada al correo facturas@flamecolombia.com, este debe contener el \
+  La factura debe enviarse al correo de facturación de F&V METCOKES S.A.S, y debe contener el \
   xml de validación de la factura electrónica.${'\n'}`;
 };
 
@@ -31,7 +31,7 @@ const addPrintHeader = (doc, currentDate, title) => {
   } else if (branding.printLogo) {
     const img = new Image();
     img.src = branding.printLogo;
-    doc.addImage(img, 'png', 0.72, 0.60, 1.88976, 0.629921);
+    doc.addImage(img, 'png', 0.72, 0.52, 0.78, 0.78);
   }
   doc.setFontSize(10.40);
   doc.setTextColor(0, 0, 0);
