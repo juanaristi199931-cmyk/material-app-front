@@ -14,7 +14,7 @@ const ESLintPlugin = require('eslint-webpack-plugin');
 const { version: appVersion } = require('./package.json');
 
 const getAppEnv = (ctx) => process.env.APP_ENV || (ctx.dev ? 'development' : 'production');
-const getPrimaryColor = (appEnv) => (appEnv === 'test' ? '#2E7D32' : '#C62828');
+const getPrimaryColor = (appEnv) => (appEnv === 'test' ? '#2E7D32' : '#111111');
 const getPwaIcons = (isTestEnv) => {
   const iconDir = isTestEnv ? 'icons-test' : 'icons';
   const iconType = isTestEnv ? 'image/svg+xml' : 'image/png';
@@ -138,7 +138,7 @@ module.exports = function (ctx) {
       iconSet: 'material-icons', // Quasar icon set
       lang: 'es', // Quasar language pack
       config: {
-        dark: true,
+        dark: false,
         brand: {
           primary: primaryColor,
         },
@@ -187,8 +187,8 @@ module.exports = function (ctx) {
         description: isTestEnv ? 'Control de Materiales - Entorno de pruebas' : 'Control de Materiales',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#121212',
-        theme_color: '#111111',
+        background_color: '#ffffff',
+        theme_color: primaryColor,
         icons: getPwaIcons(isTestEnv),
       },
     },

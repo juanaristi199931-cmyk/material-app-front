@@ -16,7 +16,7 @@
     <q-btn
       class="centered-button"
       color="white"
-      text-color="blue"
+      text-color="black"
       unelevated
       to="/home"
       label="Ir a inicio"
@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: #0d0d0d;
+  background-color: #111111;
 }
 
 .container--test {

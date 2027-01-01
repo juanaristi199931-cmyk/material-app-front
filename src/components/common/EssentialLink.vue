@@ -5,7 +5,7 @@
     @click="clickOption(link, title)"
     :class="classes"
     :active="active"
-    active-class="text-red"
+    active-class="text-black"
   >
     <q-item-section
       v-if="icon"
